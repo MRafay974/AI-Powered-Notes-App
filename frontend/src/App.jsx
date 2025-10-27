@@ -3,6 +3,7 @@ import NotesList from './components/NotesList';
 import NoteForm from './components/NoteForm';
 import NoteDetail from './components/NoteDetail';
 import ThemeToggle from './components/ThemeToggle';
+import LandingPage from './components/LandingPage';
 import './App.css';
 import { 
   getAllNotes, createNote, updateNote, deleteNote, 
@@ -11,6 +12,11 @@ import {
 
 
 function App() {
+  const [showLanding, setShowLanding] = useState(() => {
+    // Check if user has visited before
+    const hasVisited = localStorage.getItem('hasVisitedBefore');
+    return !hasVisited;
+  });
   const [notes, setNotes] = useState([]);
   const [selectedNote, setSelectedNote] = useState(null);
   const [isEditing, setIsEditing] = useState(false);
@@ -30,8 +36,15 @@ function App() {
   };
 
   useEffect(() => {
-    fetchNotes();
-  }, []);
+    if (!showLanding) {
+      fetchNotes();
+    }
+  }, [showLanding]);
+
+  const handleGetStarted = () => {
+    localStorage.setItem('hasVisitedBefore', 'true');
+    setShowLanding(false);
+  };
 
   const handleCreateNote = async (noteData) => {
     setLoading(true);
@@ -125,6 +138,11 @@ function App() {
       setLoading(false);
     }
   };
+
+  // Show landing page if user hasn't visited before
+  if (showLanding) {
+    return <LandingPage onGetStarted={handleGetStarted} />;
+  }
 
   return (
     <div className="app">
